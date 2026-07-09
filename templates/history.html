@@ -51,9 +51,12 @@
     </div>
 
     {% if recommendation %}
-      <div class="giga-bubble">
-        <svg class="mascot-mini" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#eef4d9" stroke="#8fbf3f" stroke-width="2"/><circle cx="18" cy="22" r="2.5" fill="#24402a"/><circle cx="30" cy="22" r="2.5" fill="#24402a"/><path d="M17 30q7 6 14 0" stroke="#e2503a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
-        <p>{{ recommendation }}</p>
+      <div class="ai-rec-block">
+        <img class="ai-rec-image" src="{{ url_for('static', filename='img/woman-ai-recommendation.jpg') }}" alt="ИИ формирует персональную рекомендацию по покупкам">
+        <div class="giga-bubble">
+          <svg class="mascot-mini" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#eef4d9" stroke="#8fbf3f" stroke-width="2"/><circle cx="18" cy="22" r="2.5" fill="#24402a"/><circle cx="30" cy="22" r="2.5" fill="#24402a"/><path d="M17 30q7 6 14 0" stroke="#e2503a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+          <p>{{ recommendation }}</p>
+        </div>
       </div>
     {% endif %}
 

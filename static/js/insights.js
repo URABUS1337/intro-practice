@@ -1,59 +1,50 @@
+// Инициализация графиков на /insights.
+// FREQ_ORDERED и FREQ_CATEGORIES — списки [{name, count}, ...], которые
+// Flask передаёт из business-rules.get_frequently_ordered() /
+// get_frequently_categories() через render_template() + |tojson.
+
 const PALETTE = {
   forest: '#24402a',
   sprout: '#8fbf3f',
   tomato: '#e2503a',
-  ink: '#1e2a1e',
   soft: '#566152',
 };
 
 Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
 Chart.defaults.color = PALETTE.soft;
 
-function initCategoriesChart() {
-  const ctx = document.getElementById('categoriesChart');
-  if (!ctx || typeof CATEGORIES_CHART === 'undefined') return;
+function barChart(canvasId, items, color) {
+  const ctx = document.getElementById(canvasId);
+  if (!ctx || !items || !items.length) return;
 
   new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: CATEGORIES_CHART.labels,
+      labels: items.map(it => it.name),
       datasets: [{
-        label: 'Заказов из категории',
-        data: CATEGORIES_CHART.data,
-        backgroundColor: PALETTE.forest,
-        borderRadius: 6,
-        maxBarThickness: 60,
+        label: 'Заказов',
+        data: items.map(it => it.count),
+        backgroundColor: color,
+        borderRadius: 5,
+        maxBarThickness: 42,
       }]
     },
     options: {
       indexAxis: 'y',
-      plugins: { 
-        legend: { display: false },
-        title: {
-          display: true,
-          text: 'Топ-10 категорий по количеству заказов',
-          font: { size: 16, weight: 'bold' },
-          color: PALETTE.ink
-        }
-      },
+      plugins: { legend: { display: false } },
       scales: {
-        x: { 
-          beginAtZero: true, 
-          grid: { color: '#e6dcc4' },
-          title: {
-            display: true,
-            text: 'Количество заказов',
-            color: PALETTE.soft
-          }
-        },
-        y: { 
-          grid: { display: false }
-        }
+        x: { beginAtZero: true, grid: { color: '#e6dcc4' } },
+        y: { grid: { display: false } }
       }
     }
   });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initCategoriesChart();
+  if (typeof FREQ_ORDERED !== 'undefined') {
+    barChart('orderedChart', FREQ_ORDERED, PALETTE.forest);
+  }
+  if (typeof FREQ_CATEGORIES !== 'undefined') {
+    barChart('categoriesChart', FREQ_CATEGORIES, PALETTE.tomato);
+  }
 });

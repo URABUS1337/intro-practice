@@ -1,132 +1,115 @@
 {% extends "base.html" %}
 {% block title %}Аналитика — УмныйЧек{% endblock %}
 
+{% block head_extra %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+{% endblock %}
+
 {% block content %}
-<div class="page-header">
-  <h1>Аналитика</h1>
-</div>
+<h1 style="font-family:var(--font-display); color:var(--forest);">Аналитика</h1>
 
 {% if not user_id %}
-  <div class="card">
-    <p>Авторизуйтесь на <a href="{{ url_for('index') }}">главной странице</a>, чтобы увидеть аналитику.</p>
+  <div class="alert alert-info">
+    Авторизуйтесь на <a href="{{ url_for('index') }}">главной странице</a>, чтобы увидеть аналитику по вашим покупкам.
   </div>
 {% else %}
 
-  <!-- Сервис 1: Статистика -->
-  <div class="card">
-    <div class="card-header">
-      <span class="service-tag">сервис 1 · статистика покупок</span>
-      {% if from_cache %}
-        <span class="cache-badge">из кэша</span>
+  <div class="feature-strip" style="margin-top:0;">
+    <img src="{{ url_for('static', filename='img/ai-head-basket.jpg') }}" alt="ИИ анализирует содержимое корзины покупок">
+    <div class="feature-text">
+      <h3>Что мы разбираем</h3>
+      <p>УмныйЧек смотрит на историю ваших заказов и находит закономерности:
+      какие товары и категории вы берёте чаще всего.</p>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('insights') }}" class="inline" style="margin:20px 0;">
+    <button type="submit" class="btn btn-secondary">↻ Обновить аналитику</button>
+  </form>
+
+  <!-- Сервис: Часто заказываемые товары (FrequentlyOrdered) -->
+  <div class="receipt">
+    <div class="receipt-eyebrow">
+      сервис · часто заказываемые товары
+      {% if frequently_ordered.error %}
+      {% elif frequently_ordered.from_cache %}
+        <span class="cache-stamp cached"><span class="dot"></span>из кэша</span>
       {% else %}
-        <span class="cache-badge fresh">свежий расчёт</span>
+        <span class="cache-stamp fresh"><span class="dot"></span>свежий расчёт</span>
       {% endif %}
     </div>
-    
-    <h2>Ритм ваших покупок</h2>
-    
-    {% if stats_avail is defined and not stats_avail %}
-      <p class="service-unavailable">⚠️ Сервис <code>GetStatistics</code> ещё не опубликован.</p>
-    {% elif stats %}
-      <table class="receipt-table">
-        <tbody>
-          {% for row in stats %}
-          <tr>
-            <td><strong>Среднее:</strong></td>
-            <td>{{ row.avg_days or '?' }} дн.</td>
-          </tr>
-          <tr>
-            <td><strong>Минимум:</strong></td>
-            <td>{{ row.min_days or '?' }} дн.</td>
-          </tr>
-          <tr>
-            <td><strong>Максимум:</strong></td>
-            <td>{{ row.max_days or '?' }} дн.</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      
-      {% if stats_giga %}
-        <div class="giga-message">
-          <strong>💡 ИИ-помощник:</strong> {{ stats_giga }}
-        </div>
-      {% endif %}
+    <h3>Ваши любимые товары</h3>
+
+    {% if frequently_ordered.error %}
+      <div class="alert alert-error">
+        Не удалось получить данные из Loginom (FrequentlyOrdered): {{ frequently_ordered.error }}
+      </div>
+    {% elif not frequently_ordered.entries %}
+      <div class="alert alert-info">Пока нет данных по частым покупкам.</div>
     {% else %}
-      <p>Нет данных о статистике.</p>
+      <div class="chart-box">
+        <canvas id="orderedChart" height="130"></canvas>
+      </div>
+      <hr class="receipt-divider">
+      <div class="ai-rec-block">
+        <img class="ai-rec-image" src="{{ url_for('static', filename='img/robot-recommend-phone.jpg') }}" alt="Робот-помощник передаёт персональные рекомендации на телефон">
+        <div class="giga-bubble">
+          <svg class="mascot-mini" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#eef4d9" stroke="#8fbf3f" stroke-width="2"/><circle cx="18" cy="22" r="2.5" fill="#24402a"/><circle cx="30" cy="22" r="2.5" fill="#24402a"/><path d="M17 30q7 6 14 0" stroke="#e2503a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+          <p>{{ frequently_ordered.message }}</p>
+        </div>
+      </div>
     {% endif %}
   </div>
 
-  <!-- Сервис 2: Забытые товары -->
-  <div class="card">
-    <div class="card-header">
-      <span class="service-tag">сервис 2 · забытые товары</span>
-    </div>
-    
-    <h2>Вы давно не заказывали</h2>
-    
-    {% if forg_avail is defined and not forg_avail %}
-      <p class="service-unavailable">⚠️ Сервис <code>GetForgottenProducts</code> ещё не опубликован.</p>
-    {% elif forgotten %}
-      <table class="receipt-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Товар</th>
-            <th>Когда заказывали</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for item in forgotten[:10] %}
-          <tr>
-            <td>{{ loop.index }}</td>
-            <td>{{ item.product_name or item.name or '?' }}</td>
-            <td>{{ item.since or ('не заказывали ' ~ (item.orders_missing or '?') ~ ' раз(а)') }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      
-      {% if forgotten_giga %}
-        <div class="giga-message">
-          <strong>💡 ИИ-помощник:</strong> {{ forgotten_giga }}
-        </div>
+  <!-- Сервис: Часто заказываемые категории (FrequentlyCategories) -->
+  <div class="receipt">
+    <div class="receipt-eyebrow">
+      сервис · часто заказываемые категории
+      {% if frequently_categories.error %}
+      {% elif frequently_categories.from_cache %}
+        <span class="cache-stamp cached"><span class="dot"></span>из кэша</span>
+      {% else %}
+        <span class="cache-stamp fresh"><span class="dot"></span>свежий расчёт</span>
       {% endif %}
+    </div>
+    <h3>Ваши любимые категории</h3>
+
+    {% if frequently_categories.error %}
+      <div class="alert alert-error">
+        Не удалось получить данные из Loginom (FrequentlyCategories): {{ frequently_categories.error }}
+      </div>
+    {% elif not frequently_categories.entries %}
+      <div class="alert alert-info">Пока нет данных по категориям.</div>
     {% else %}
-      <p>Нет данных о забытых товарах.</p>
+      <div class="chart-box">
+        <canvas id="categoriesChart" height="130"></canvas>
+      </div>
+      <hr class="receipt-divider">
+      <div class="ai-rec-block">
+        <img class="ai-rec-image" src="{{ url_for('static', filename='img/value-scale-comparison.jpg') }}" alt="Сравнение товаров по качеству и выгоде на весах">
+        <div class="giga-bubble">
+          <svg class="mascot-mini" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#eef4d9" stroke="#8fbf3f" stroke-width="2"/><circle cx="18" cy="22" r="2.5" fill="#24402a"/><circle cx="30" cy="22" r="2.5" fill="#24402a"/><path d="M17 30q7 6 14 0" stroke="#e2503a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+          <p>{{ frequently_categories.message }}</p>
+        </div>
+      </div>
     {% endif %}
   </div>
 
-  <!-- Сервис 3: Любимые категории -->
-  <div class="card">
-    <div class="card-header">
-      <span class="service-tag">сервис 3 · любимые категории</span>
-    </div>
-    
-    <h2>Откуда вы чаще всего берёте товары</h2>
-    
-    {% if cat_avail is defined and not cat_avail %}
-      <p class="service-unavailable">⚠️ Сервис <code>GetFavoriteCategories</code> ещё не опубликован.</p>
-    {% elif categories_chart and categories_chart.labels %}
-      <canvas id="categoriesChart" width="400" height="200"></canvas>
-      
-      {% if categories_giga %}
-        <div class="giga-message">
-          <strong>💡 ИИ-помощник:</strong> {{ categories_giga }}
-        </div>
-      {% endif %}
-    {% else %}
-      <p>Нет данных о категориях.</p>
-    {% endif %}
+  <!-- Иконки категорий (сгенерировано нейросетью) -->
+  <div class="receipt">
+    <div class="receipt-eyebrow">справочно</div>
+    <h3>Категории, которые понимает УмныйЧек</h3>
+    <img class="category-panel-img" src="{{ url_for('static', filename='img/category-grid.jpg') }}" alt="Иконки категорий товаров: фрукты, овощи, молочные продукты, напитки, мясо и рыба, бакалея, сладости, здоровое питание">
   </div>
 
 {% endif %}
 {% endblock %}
 
 {% block scripts %}
-{% if user_id and categories_chart and categories_chart.labels %}
+{% if user_id %}
 <script>
-  const CATEGORIES_CHART = {{ categories_chart | tojson }};
+  const FREQ_ORDERED = {{ (frequently_ordered.entries or []) | tojson }};
+  const FREQ_CATEGORIES = {{ (frequently_categories.entries or []) | tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/insights.js') }}"></script>
 {% endif %}

@@ -2,12 +2,11 @@
 {% block title %}УмныйЧек — главная{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <div class="hero-text">
-    <div class="hero-badge">● сервис работает</div>
-
-    <h1>Ваш чек знает <em>больше</em>, чем кажется.</h1>
-
+<section class="hero-banner">
+  <img class="hero-banner-bg" src="{{ url_for('static', filename='img/hero-banner.jpg') }}" alt="Корзина со свежими продуктами и элементами ИИ-анализа">
+  <div class="hero-banner-content">
+    <span class="hero-badge">● сервис работает</span>
+    <h1>Ваш чек знает<br><em>больше, чем кажется</em>.</h1>
     <p class="lead">
       УмныйЧек анализирует историю ваших покупок в Instacart и превращает
       её в понятные советы: что вы обычно берёте, что стоит не забыть
@@ -15,48 +14,40 @@
     </p>
 
     {% if not user_id %}
-      <form method="POST" action="{{ url_for('login') }}" class="inline">
-        <input type="text" name="user_id" placeholder="Ваш user_id" required>
+      <form method="post" action="{{ url_for('login') }}" class="inline">
+        <input type="number" name="user_id" placeholder="Введите ваш user_id" required>
         <button type="submit" class="btn">Войти в кабинет</button>
       </form>
     {% else %}
-      <p style="margin:0 0 12px;">
-        <span class="pill">клиент #{{ user_id }}</span> авторизован
-      </p>
-      <a href="{{ url_for('history') }}" class="btn">Перейти к моим покупкам →</a>
+      <p class="hero-badge" style="background:#eef4d9;">клиент #{{ user_id }} авторизован</p>
+      <a href="{{ url_for('history') }}" class="btn btn-secondary">Перейти к моим покупкам →</a>
     {% endif %}
-  </div>
-
-  <!-- Маскот ИИ-помощника -->
-  <div class="mascot-frame">
-    <img
-      src="{{ url_for('static', filename='images/mascot.png') }}"
-      alt="УмныйЧек — дружелюбный ИИ-помощник"
-      class="mascot-img"
-    >
-    <div class="mascot-caption">
-      Привет! Я проанализирую ваши покупки и подскажу, что важно 
-    </div>
   </div>
 </section>
 
-<section class="nav-cards">
+<h2 style="font-family:var(--font-display); color:var(--forest); margin-top:8px;">Разделы кабинета</h2>
+<div class="nav-cards">
   <a href="{{ url_for('history') }}" class="nav-card">
-    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
-      <rect x="9" y="3" width="6" height="4" rx="1"/>
-    </svg>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16l-1.5 15a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8L4 4Z"/><path d="M9 4V3a3 3 0 0 1 6 0v1"/></svg>
     <h3>Мои покупки</h3>
     <p>Топ-10 товаров и персональная рекомендация от GigaChat.</p>
   </a>
-
   <a href="{{ url_for('insights') }}" class="nav-card">
-    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M3 3v18h18"/>
-      <path d="M7 14l4-4 4 4 5-5"/>
-    </svg>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
     <h3>Аналитика</h3>
     <p>Ритм покупок, забытые товары и удобное время для заказа.</p>
   </a>
-</section>
+</div>
+
+<div class="feature-strip">
+  <img src="{{ url_for('static', filename='img/man-dashboard-analysis.jpg') }}" alt="ИИ-помощник анализирует покупки клиента на экране ноутбука">
+  <div class="feature-text">
+    <h3>Как это работает</h3>
+    <p>
+      Loginom считает статистику по вашим заказам, GigaChat превращает цифры
+      в понятный человеческий совет, а УмныйЧек показывает всё это в
+      удобном личном кабинете — без таблиц и лишних цифр.
+    </p>
+  </div>
+</div>
 {% endblock %}
