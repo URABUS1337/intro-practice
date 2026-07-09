@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Мои покупки — УмныйЧек{% endblock %}
+
+{% block content %}
+<h1 style="font-family:var(--font-display); color:var(--forest);">Мои покупки</h1>
+
+{% if not user_id %}
+  <div class="alert alert-info">
+    Чтобы увидеть историю покупок, сначала авторизуйтесь по user_id
+    на <a href="{{ url_for('index') }}">главной странице</a>.
+  </div>
+{% else %}
+
+  <form method="post" action="{{ url_for('history') }}" class="inline" style="margin-bottom:20px;">
+    <button type="submit" class="btn btn-secondary">↻ Обновить анализ</button>
+    {% if from_cache is not none %}
+      {% if from_cache %}
+        <span class="cache-stamp cached"><span class="dot"></span>из кэша</span>
+      {% else %}
+        <span class="cache-stamp fresh"><span class="dot"></span>свежий расчёт</span>
+      {% endif %}
+    {% endif %}
+  </form>
+
+  {% if products %}
+    <div class="receipt">
+      <div class="receipt-eyebrow">чек · топ-10 товаров</div>
+      <h3>Что вы обычно покупаете</h3>
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Товар</th>
+            <th>Отдел</th>
+            <th>Категория</th>
+            <th style="text-align:right;">Заказов</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td class="num">{{ loop.index }}</td>
+            <td>{{ p.product_name }}</td>
+            <td>{{ p.department_rus or p.department }}</td>
+            <td>{{ p.aisle }}</td>
+            <td class="num">{{ p.order_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if recommendation %}
+      <div class="giga-bubble">
+        <svg class="mascot-mini" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#eef4d9" stroke="#8fbf3f" stroke-width="2"/><circle cx="18" cy="22" r="2.5" fill="#24402a"/><circle cx="30" cy="22" r="2.5" fill="#24402a"/><path d="M17 30q7 6 14 0" stroke="#e2503a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+        <p>{{ recommendation }}</p>
+      </div>
+    {% endif %}
+
+    {% if prompt_text %}
+      <details class="card" style="margin-top:20px;">
+        <summary style="cursor:pointer; font-weight:600; color:var(--forest);">Что ушло в промпт GigaChat (для отчёта по практике)</summary>
+        <pre style="white-space:pre-wrap; font-family:var(--font-mono); font-size:0.85rem; margin-top:12px;">{{ prompt_text }}</pre>
+      </details>
+    {% endif %}
+
+  {% else %}
+    <div class="alert alert-info">Нажмите «Обновить анализ», чтобы получить историю покупок из Loginom.</div>
+  {% endif %}
+
+{% endif %}
+{% endblock %}
