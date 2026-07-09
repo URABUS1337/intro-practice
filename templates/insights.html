@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Аналитика — УмныйЧек{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Аналитика</h1>
+</div>
+
+{% if not user_id %}
+  <div class="card">
+    <p>Авторизуйтесь на <a href="{{ url_for('index') }}">главной странице</a>, чтобы увидеть аналитику.</p>
+  </div>
+{% else %}
+
+  <!-- Сервис 1: Статистика -->
+  <div class="card">
+    <div class="card-header">
+      <span class="service-tag">сервис 1 · статистика покупок</span>
+      {% if from_cache %}
+        <span class="cache-badge">из кэша</span>
+      {% else %}
+        <span class="cache-badge fresh">свежий расчёт</span>
+      {% endif %}
+    </div>
+    
+    <h2>Ритм ваших покупок</h2>
+    
+    {% if stats_avail is defined and not stats_avail %}
+      <p class="service-unavailable">⚠️ Сервис <code>GetStatistics</code> ещё не опубликован.</p>
+    {% elif stats %}
+      <table class="receipt-table">
+        <tbody>
+          {% for row in stats %}
+          <tr>
+            <td><strong>Среднее:</strong></td>
+            <td>{{ row.avg_days or '?' }} дн.</td>
+          </tr>
+          <tr>
+            <td><strong>Минимум:</strong></td>
+            <td>{{ row.min_days or '?' }} дн.</td>
+          </tr>
+          <tr>
+            <td><strong>Максимум:</strong></td>
+            <td>{{ row.max_days or '?' }} дн.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      
+      {% if stats_giga %}
+        <div class="giga-message">
+          <strong>💡 ИИ-помощник:</strong> {{ stats_giga }}
+        </div>
+      {% endif %}
+    {% else %}
+      <p>Нет данных о статистике.</p>
+    {% endif %}
+  </div>
+
+  <!-- Сервис 2: Забытые товары -->
+  <div class="card">
+    <div class="card-header">
+      <span class="service-tag">сервис 2 · забытые товары</span>
+    </div>
+    
+    <h2>Вы давно не заказывали</h2>
+    
+    {% if forg_avail is defined and not forg_avail %}
+      <p class="service-unavailable">⚠️ Сервис <code>GetForgottenProducts</code> ещё не опубликован.</p>
+    {% elif forgotten %}
+      <table class="receipt-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Товар</th>
+            <th>Когда заказывали</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in forgotten[:10] %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ item.product_name or item.name or '?' }}</td>
+            <td>{{ item.since or ('не заказывали ' ~ (item.orders_missing or '?') ~ ' раз(а)') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      
+      {% if forgotten_giga %}
+        <div class="giga-message">
+          <strong>💡 ИИ-помощник:</strong> {{ forgotten_giga }}
+        </div>
+      {% endif %}
+    {% else %}
+      <p>Нет данных о забытых товарах.</p>
+    {% endif %}
+  </div>
+
+  <!-- Сервис 3: Любимые категории -->
+  <div class="card">
+    <div class="card-header">
+      <span class="service-tag">сервис 3 · любимые категории</span>
+    </div>
+    
+    <h2>Откуда вы чаще всего берёте товары</h2>
+    
+    {% if cat_avail is defined and not cat_avail %}
+      <p class="service-unavailable">⚠️ Сервис <code>GetFavoriteCategories</code> ещё не опубликован.</p>
+    {% elif categories_chart and categories_chart.labels %}
+      <canvas id="categoriesChart" width="400" height="200"></canvas>
+      
+      {% if categories_giga %}
+        <div class="giga-message">
+          <strong>💡 ИИ-помощник:</strong> {{ categories_giga }}
+        </div>
+      {% endif %}
+    {% else %}
+      <p>Нет данных о категориях.</p>
+    {% endif %}
+  </div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if user_id and categories_chart and categories_chart.labels %}
+<script>
+  const CATEGORIES_CHART = {{ categories_chart | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/insights.js') }}"></script>
+{% endif %}
+{% endblock %}

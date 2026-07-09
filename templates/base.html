@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}УмныйЧек{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <!-- logo: корзина + искра ИИ -->
+        <svg width="30" height="30" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M8 16H40L36 40C35.7 41.8 34.1 43 32.3 43H15.7C13.9 43 12.3 41.8 12 40L8 16Z" stroke="#8fbf3f" stroke-width="2.5" fill="none"/>
+          <path d="M16 16V12C16 8.7 18.7 6 22 6H26C29.3 6 32 8.7 32 12V16" stroke="#8fbf3f" stroke-width="2.5"/>
+          <path d="M24 20L26.2 24.6L31 25.3L27.5 28.7L28.4 33.5L24 31.2L19.6 33.5L20.5 28.7L17 25.3L21.8 24.6L24 20Z" fill="#e2503a"/>
+        </svg>
+        <span>УмныйЧек<small>ИИ-помощник по покупкам</small></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="{{ url_for('index') }}" class="{{ 'active' if active_page == 'home' else '' }}">Главная</a>
+        <a href="{{ url_for('history') }}" class="{{ 'active' if active_page == 'history' else '' }}">Мои покупки</a>
+        <a href="{{ url_for('insights') }}" class="{{ 'active' if active_page == 'insights' else '' }}">Аналитика</a>
+      </nav>
+
+      <div class="header-user">
+        {% if user_id %}
+          <span class="pill">клиент #{{ user_id }}</span>
+          <form method="post" action="{{ url_for('logout') }}" style="margin:0;">
+            <button type="submit" class="btn-ghost">Выйти</button>
+          </form>
+        {% else %}
+          <span class="pill" style="opacity:.7;">не авторизован</span>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer class="site-footer">
+    УмныйЧек — учебный прототип · Instacart × Loginom × GigaChat
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
