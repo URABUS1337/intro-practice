@@ -159,6 +159,27 @@ def _load_insight_service(cache_key, fetch_fn, message_fn, force_refresh):
         return {"entries": [], "message": None, "from_cache": False, "error": f"Ошибка: {e}"}
 
 
+def _load_stats_service(cache_key, fetch_fn, message_fn, force_refresh):
+    """Та же логика, что в _load_insight_service, но для UserStatistics —
+    сервис возвращает не список позиций, а один словарь сводных метрик,
+    поэтому ключ результата называется "stats", а не "entries"."""
+    if not force_refresh:
+        cached_value, is_cached = cache_db.get(cache_key)
+        if cached_value is not None:
+            cached_value["from_cache"] = True
+            cached_value["error"] = None
+            return cached_value
+
+    try:
+        stats = fetch_fn()
+        message = message_fn(stats)
+        result = {"stats": stats, "message": message, "from_cache": False, "error": None}
+        cache_db.set(cache_key, {"stats": stats, "message": message})
+        return result
+    except Exception as e:
+        return {"stats": {}, "message": None, "from_cache": False, "error": f"Ошибка: {e}"}
+
+
 @app.route("/insights", methods=["GET", "POST"])
 def insights():
     user_id = session.get("user_id")
@@ -167,10 +188,11 @@ def insights():
 
     force_refresh = request.method == "POST"
 
-    # Безопасное значение по умолчанию для обеих карточек: если оно не будет
+    # Безопасное значение по умолчанию для всех карточек: если оно не будет
     # перезаписано ниже, шаблон должен суметь отрендериться без Jinja-ошибки
     # UndefinedError (frequently_ordered.error и т.п. обязаны существовать).
     empty_service = {"entries": [], "message": None, "from_cache": False, "error": None}
+    empty_stats = {"stats": {}, "message": None, "from_cache": False, "error": None}
 
     try:
         rules = load_business_rules()
@@ -185,6 +207,7 @@ def insights():
                 error=f"Ошибка: {e}",
                 frequently_ordered={**empty_service, "error": f"Ошибка: {e}"},
                 frequently_categories={**empty_service, "error": f"Ошибка: {e}"},
+                user_statistics={**empty_stats, "error": f"Ошибка: {e}"},
             ),
         )
 
@@ -202,12 +225,20 @@ def insights():
         force_refresh=force_refresh,
     )
 
+    user_statistics = _load_stats_service(
+        f"insights:user_statistics:{user_id}",
+        fetch_fn=lambda: rules.get_user_statistics(user_id),
+        message_fn=rules.ask_gigachat_user_statistics,
+        force_refresh=force_refresh,
+    )
+
     return render_template(
         "insights.html",
         **_base_ctx(
             "insights",
             frequently_ordered=frequently_ordered,
             frequently_categories=frequently_categories,
+            user_statistics=user_statistics,
         ),
     )
 

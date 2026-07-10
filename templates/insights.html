@@ -19,7 +19,7 @@
     <div class="feature-text">
       <h3>Что мы разбираем</h3>
       <p>УмныйЧек смотрит на историю ваших заказов и находит закономерности:
-      какие товары и категории вы берёте чаще всего.</p>
+      какие товары и категории вы берёте чаще всего и что стоит не забыть.</p>
     </div>
   </div>
 
@@ -27,10 +27,10 @@
     <button type="submit" class="btn btn-secondary">↻ Обновить аналитику</button>
   </form>
 
-  <!-- Сервис: Часто заказываемые товары (FrequentlyOrdered) -->
+  <!-- Сервис: Товары, которые вы обычно берёте (FrequentlyOrdered) -->
   <div class="receipt">
     <div class="receipt-eyebrow">
-      сервис · часто заказываемые товары
+      сервис · напоминание о привычных товарах
       {% if frequently_ordered.error %}
       {% elif frequently_ordered.from_cache %}
         <span class="cache-stamp cached"><span class="dot"></span>из кэша</span>
@@ -38,7 +38,11 @@
         <span class="cache-stamp fresh"><span class="dot"></span>свежий расчёт</span>
       {% endif %}
     </div>
-    <h3>Ваши любимые товары</h3>
+    <h3>Что вы обычно берёте, но давно не заказывали</h3>
+    <p style="color:var(--ink-soft); margin-top:-6px; font-size:0.88rem;">
+      Товары, которые встречались минимум дважды в вашей истории, но не входили
+      в два последних заказа.
+    </p>
 
     {% if frequently_ordered.error %}
       <div class="alert alert-error">
@@ -54,7 +58,7 @@
       <div class="ai-rec-block">
         <img class="ai-rec-image" src="{{ url_for('static', filename='img/robot-recommend-phone.jpg') }}" alt="Робот-помощник передаёт персональные рекомендации на телефон">
         <div class="giga-bubble">
-          <svg class="mascot-mini" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#eef4d9" stroke="#8fbf3f" stroke-width="2"/><circle cx="18" cy="22" r="2.5" fill="#24402a"/><circle cx="30" cy="22" r="2.5" fill="#24402a"/><path d="M17 30q7 6 14 0" stroke="#e2503a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+          <img class="mascot-mini" src="{{ url_for('static', filename='img/mascot.png') }}" alt="Маскот УмногоЧека">
           <p>{{ frequently_ordered.message }}</p>
         </div>
       </div>
@@ -88,8 +92,65 @@
       <div class="ai-rec-block">
         <img class="ai-rec-image" src="{{ url_for('static', filename='img/value-scale-comparison.jpg') }}" alt="Сравнение товаров по качеству и выгоде на весах">
         <div class="giga-bubble">
-          <svg class="mascot-mini" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#eef4d9" stroke="#8fbf3f" stroke-width="2"/><circle cx="18" cy="22" r="2.5" fill="#24402a"/><circle cx="30" cy="22" r="2.5" fill="#24402a"/><path d="M17 30q7 6 14 0" stroke="#e2503a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+          <img class="mascot-mini" src="{{ url_for('static', filename='img/mascot.png') }}" alt="Маскот УмногоЧека">
           <p>{{ frequently_categories.message }}</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Сервис: Сводная статистика по пользователю (UserStatistics) -->
+  <div class="receipt">
+    <div class="receipt-eyebrow">
+      сервис · статистика по вашим покупкам
+      {% if user_statistics.error %}
+      {% elif user_statistics.from_cache %}
+        <span class="cache-stamp cached"><span class="dot"></span>из кэша</span>
+      {% else %}
+        <span class="cache-stamp fresh"><span class="dot"></span>свежий расчёт</span>
+      {% endif %}
+    </div>
+    <h3>Портрет покупателя</h3>
+
+    {% if user_statistics.error %}
+      <div class="alert alert-error">
+        Не удалось получить данные из Loginom (UserStatistics): {{ user_statistics.error }}
+      </div>
+    {% elif not user_statistics.stats %}
+      <div class="alert alert-info">Пока нет данных для статистики.</div>
+    {% else %}
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <div class="stat-num">{{ user_statistics.stats.total_orders }}</div>
+          <div class="stat-label">всего заказов</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num">{{ user_statistics.stats.unique_products }}</div>
+          <div class="stat-label">уникальных товаров</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num">{{ user_statistics.stats.avg_days_between_orders }}</div>
+          <div class="stat-label">дней между заказами</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num">{{ user_statistics.stats.reorder_rate_percent }}%</div>
+          <div class="stat-label">повторных покупок</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num">{{ user_statistics.stats.total_items }}</div>
+          <div class="stat-label">позиций в корзинах</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num">{{ user_statistics.stats.most_common_order_day or "—" }}</div>
+          <div class="stat-label">чаще всего заказывает</div>
+        </div>
+      </div>
+      <hr class="receipt-divider">
+      <div class="ai-rec-block">
+        <img class="ai-rec-image" src="{{ url_for('static', filename='img/man-dashboard-analysis.jpg') }}" alt="Сводная статистика по покупателю на экране">
+        <div class="giga-bubble">
+          <img class="mascot-mini" src="{{ url_for('static', filename='img/mascot.png') }}" alt="Маскот УмногоЧека">
+          <p>{{ user_statistics.message }}</p>
         </div>
       </div>
     {% endif %}

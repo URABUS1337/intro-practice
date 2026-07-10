@@ -489,7 +489,7 @@ table.history-table td.num { font-family: var(--font-mono); text-align: right; }
   gap: 14px;
   align-items: flex-start;
 }
-.giga-bubble .mascot-mini { width: 44px; height: 44px; flex-shrink: 0; }
+.giga-bubble .mascot-mini { width: 52px; height: 52px; flex-shrink: 0; object-fit: contain; }
 .giga-bubble p { margin: 0; color: var(--forest); }
 
 /* ---------- alerts ---------- */
@@ -509,6 +509,36 @@ table.history-table td.num { font-family: var(--font-mono); text-align: right; }
   background: #eef4d9;
   border: 1px solid var(--sprout);
   color: var(--forest);
+}
+
+/* ---------- сводная статистика (UserStatistics) ---------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+@media (max-width: 620px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+.stat-tile {
+  background: #fff;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-sm);
+  padding: 14px 10px;
+  text-align: center;
+}
+.stat-num {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--forest);
+  line-height: 1.1;
+}
+.stat-label {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  margin-top: 4px;
+  line-height: 1.25;
 }
 
 /* ---------- insights page ---------- */
